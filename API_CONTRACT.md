@@ -245,3 +245,12 @@ Response `200 OK`:
   ]
 }
 ```
+
+## Integration clarifications
+
+- `GET /api/batches/{batch_id}` returns an object containing `batch` (BatchResponse), `readings` (SensorReadingResponse array, chronological), `latest_assessment` (AssessmentResponse or null), and `images` (BatchImageResponse array, newest first).
+- SQLite may serialize UTC timestamps without an offset. Interpret offset-free response timestamps as UTC; registration clients should send an explicit timezone.
+- Device `is_online` means the backend last received a device request within its configured online window (120 seconds by default); it is not proof that individual sensors work. Preserve `last_sensor_status` and each reading's sensor status.
+- MQ-135 and MQ-2 values are raw ADC, not calibrated ppm.
+- `GET /api/assessment/{batch_id}` evaluates and persists a record; use the persisted assessment from batch detail for routine polling. Ingestion also evaluates and persists an assessment.
+- Errors use FastAPI's `detail` property (string or validation-error array). There is no API authentication or registration idempotency mechanism in this prototype.
